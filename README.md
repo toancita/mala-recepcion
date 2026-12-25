@@ -1,10 +1,8 @@
 # mala recepción. ♡
 
-`ANALOG SIGNAL LAB` · `CH 01 / EN EL AIRE`
-
 > Por favor, no ajuste su televisor.
 
-**mala recepción** es una pequeña herramienta para transformar imágenes en algo que parezca haber pasado por un televisor de tubo (CRT). Tiene seis canales preconfigurados, aunque también se puede ajustar cada efecto por separado.
+**mala recepción** es una pequeña cosa que programé para transformar fotos con efecto de CRT. Cuenta con seis presets, aunque también se puede ajustar cada efecto por separado.
 
 Está hecho con el buen **HTML, CSS y JS**. Tiene tres motores de renderizado y usa el mejor según tu navegador.
 
