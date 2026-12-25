@@ -4,23 +4,9 @@
 
 > Por favor, no ajuste su televisor.
 
-**mala recepción** es una pequeña herramienta para transformar imágenes en algo que parezca haber pasado por un televisor de tubo (CRT).
+**mala recepción** es una pequeña herramienta para transformar imágenes en algo que parezca haber pasado por un televisor de tubo (CRT). Tiene seis canales preconfigurados, aunque también se puede ajustar cada efecto por separado.
 
-Básicamente: curvatura, fósforo, estática y colores bonitos que hacen que la foto se vea medio rota xd.
-
-## 01
-
-- Carga de imágenes desde el navegador, también mediante drag and drop.
-- Previsualización del efecto que se está aplicando.
-- Curvatura de pantalla, viñeta y recorte a la curva.
-- Scanlines y tres máscaras CRT: Aperture Grille, Slot y Shadow.
-- Dispersión RGB radial, horizontal o por convergencia.
-- Estática, parpadeo, inestabilidad horizontal y barrido animado.
-- Seis canales preconfigurados, aunque también se puede ajustar cada efecto por separado.
-
-## 02
-
-Está hecho con el buen **HTML, CSS y JS**. Tiene tres motores de renderizado y la herramienta elige el motor según lo que admita el navegador.
+Está hecho con el buen **HTML, CSS y JS**. Tiene tres motores de renderizado y usa el mejor según tu navegador.
 
 | Motor | Implementación |
 | :--- | :--- |
@@ -30,7 +16,7 @@ Está hecho con el buen **HTML, CSS y JS**. Tiene tres motores de renderizado y 
 
 No se suben las imágenes a ningún servidor pq no hay.
 
-## 03
+## cómo ejecutarlo
 
 Basta con clonar el repositorio:
 
@@ -47,13 +33,8 @@ python3 -m http.server 8000
 
 Visita [http://localhost:8000](http://localhost:8000) y abre el archivo HTML si aparece un listado de archivos.
 
-## 04
+## notas
 
-- WebGPU depende de la compatibilidad del navegador y del dispositivo. Solo lo he probado en safari.
+- Solo lo he probado en safari y en brave.
 - Las imágenes conservan sus proporciones originales al ajustarse a la pantalla. Máx 1660 px de lado mayor.
 - Aunque algunos efectos son animados, la exportación solo guarda el fotograma actual como PNG. No hay gifs de momento ni prometo nada.
----
-
-Hecho por [toan](https://github.com/toancita).
-
-`HECHO PARA PERDER EL TIEMPO`
