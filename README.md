@@ -4,33 +4,33 @@
 
 > Por favor, no ajuste su televisor.
 
-**mala recepción** es un pequeña herramienta para transformar imágenes en algo que parezca haber pasado por un televisor de tubo (CRT).
+**mala recepción** es una pequeña herramienta para transformar imágenes en algo que parezca haber pasado por un televisor de tubo (CRT).
 
-Básicamente: curvatura, fósforo, estática, colores que no terminan de coincidir y una señal que nunca está del todo quieta.
+Básicamente: curvatura, fósforo, estática y colores bonitos que hacen que la foto se vea medio rota xd.
 
-## 01 / características
+## 01
 
-- Procesamiento de imágenes y previsualización en tiempo real.
-- Carga de archivos mediante selección o *drag and drop*.
+- Carga de imágenes desde el navegador, también mediante drag and drop.
+- Previsualización del efecto que se está aplicando.
 - Curvatura de pantalla, viñeta y recorte a la curva.
-- Líneas de barrido (*scanlines*) y tres tipos de máscaras CRT: Aperture Grille, Slot y Shadow.
+- Scanlines y tres máscaras CRT: Aperture Grille, Slot y Shadow.
 - Dispersión RGB radial, horizontal o por convergencia.
 - Estática, parpadeo, inestabilidad horizontal y barrido animado.
-- Seis canales preconfigurados y controles manuales independientes.
+- Seis canales preconfigurados, aunque también se puede ajustar cada efecto por separado.
 
-## 02 / detrás de la señal
+## 02
 
-La aplicación está construida con **HTML5, CSS y JavaScript** ^_^. Los efectos se calculan mediante tres motores de renderizado, seleccionados automáticamente según la compatibilidad del dispositivo:
+Está hecho con el buen **HTML, CSS y JS**. Tiene tres motores de renderizado y la herramienta elige el motor según lo que admita el navegador.
 
 | Motor | Implementación |
 | :--- | :--- |
-| WebGPU | Renderizado acelerado por GPU mediante shaders WGSL. |
-| WebGL 2 | Alternativa gráfica mediante shaders GLSL. |
-| Canvas 2D | Procesamiento por CPU como modo de compatibilidad. |
+| WebGPU | Shaders WGSL. |
+| WebGL 2 | Alternativa a WebGPU. |
+| Canvas 2D | Procesamiento para dispositivos sin soporte para los anteriores. |
 
-El procesamiento ocurre íntegramente en el navegador.
+No se suben las imágenes a ningún servidor pq no hay.
 
-## 03 / ejecutar localmente
+## 03
 
 Basta con clonar el repositorio:
 
@@ -47,14 +47,11 @@ python3 -m http.server 8000
 
 Visita [http://localhost:8000](http://localhost:8000) y abre el archivo HTML si aparece un listado de archivos.
 
-## 04 / notas de compatibilidad
+## 04
 
-- WebGPU depende de la compatibilidad del navegador y del dispositivo. Se recomienda utilizar HTTPS o `localhost`.
-- Las imágenes importadas se ajustan proporcionalmente a un máximo de 1600 px en su lado mayor.
-- El modo Canvas 2D utiliza una resolución interna máxima de 640 px en su lado mayor, por lo que puede perder nitidez y presentar una animación más lenta.
-- La exportación guarda un fotograma estático en formato PNG.
-- Algunos efectos producen parpadeos; la animación se puede pausar en cualquier momento.
-
+- WebGPU depende de la compatibilidad del navegador y del dispositivo. Solo lo he probado en safari.
+- Las imágenes conservan sus proporciones originales al ajustarse a la pantalla. Máx 1660 px de lado mayor.
+- Aunque algunos efectos son animados, la exportación solo guarda el fotograma actual como PNG. No hay gifs de momento ni prometo nada.
 ---
 
 Hecho por [toan](https://github.com/toancita).
