@@ -1,0 +1,2291 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>mala recepción</title>
+        <style>
+            :root {
+                color-scheme: dark;
+                --bg: #101312;
+                --panel: #181d1b;
+                --line: #303932;
+                --muted: #9aa99f;
+                --text: #e8ede6;
+                --green: #c7fa79;
+                --mono: ui-monospace,SFMono-Regular,Consolas,monospace;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--text);
+                font-family: system-ui,sans-serif;
+                font-size: 14px;
+            }
+
+            button,input,select {
+                font: inherit;
+            }
+
+            button,select {
+                cursor: pointer;
+            }
+
+            button {
+                border: 1px solid var(--line);
+                background: #202722;
+                color: var(--text);
+                border-radius: 7px;
+                padding: 10px 14px;
+                font-weight: 600;
+            }
+
+            button:hover {
+                border-color: var(--green);
+                color: var(--green);
+            }
+
+            button:focus-visible,input:focus-visible,select:focus-visible {
+                outline: 2px solid var(--green);
+                outline-offset: 3px;
+            }
+
+            button:disabled {
+                opacity: .45;
+                cursor: not-allowed;
+            }
+
+            .primary {
+                background: var(--green);
+                border-color: var(--green);
+                color: #17210e;
+            }
+
+            .primary:hover {
+                background: #e1ffb0;
+                color: #17210e;
+            }
+
+            .top {
+                max-width: 1440px;
+                margin: auto;
+                padding: 23px 32px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 20px;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .brand {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+            }
+
+            .logo {
+                width: 38px;
+                height: 38px;
+                border: 1px solid var(--green);
+                border-radius: 9px;
+                display: grid;
+                place-items: center;
+                color: var(--green);
+                font: 700 21px var(--mono);
+                background: #26331c;
+            }
+
+            .brand b {
+                font-size: 19px;
+                letter-spacing: -.7px;
+            }
+
+            .brand small {
+                display: block;
+                color: var(--muted);
+                font: 10px var(--mono);
+                letter-spacing: 1.1px;
+                margin-top: 3px;
+            }
+
+            .status {
+                font: 11px var(--mono);
+                color: var(--muted);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #e7ac60;
+            }
+
+            .dot.ok {
+                background: var(--green);
+                box-shadow: 0 0 10px #c7fa7970;
+            }
+
+            .layout {
+                max-width: 1440px;
+                margin: auto;
+                padding: 30px 32px 36px;
+                display: grid;
+                grid-template-columns: minmax(0,1fr) 320px;
+                gap: 24px;
+                align-items: start;
+            }
+
+            .eyebrow {
+                font: 11px var(--mono);
+                color: var(--green);
+                letter-spacing: 1.6px;
+                text-transform: uppercase;
+            }
+
+            h1 {
+                font-size: clamp(28px,4vw,48px);
+                letter-spacing: -2px;
+                margin: 7px 0 8px;
+                line-height: 1.05;
+            }
+
+            p {
+                color: var(--muted);
+                line-height: 1.6;
+                margin: 0;
+            }
+
+            .workspace {
+                min-width: 0;
+            }
+
+            .viewer {
+                margin-top: 25px;
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            .bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--line);
+                flex-wrap: wrap;
+            }
+
+            .bar-title {
+                font: 11px var(--mono);
+                letter-spacing: 1.1px;
+                color: var(--muted);
+            }
+
+            .actions {
+                display: flex;
+                gap: 7px;
+                flex-wrap: wrap;
+            }
+
+            .actions button {
+                font-size: 12px;
+                padding: 7px 10px;
+            }
+
+            .actions button[aria-pressed=true] {
+                color: var(--green);
+                border-color: #7da84f;
+                background: #273521;
+            }
+
+            .stage {
+                min-height: 240px;
+                position: relative;
+                display: grid;
+                place-items: center;
+                padding: 22px;
+                background: radial-gradient(ellipse at center,#252d27,#0c100e 76%);
+                overflow: hidden;
+            }
+
+            .stage.drag {
+                outline: 2px dashed var(--green);
+                outline-offset: -6px;
+            }
+
+            .screen {
+                position: relative;
+                width: 100%;
+                display: grid;
+                place-items: center;
+                min-width: 0;
+            }
+
+            .screen canvas {
+                display: block;
+                max-width: 100%;
+                width: auto;
+                height: auto;
+                max-height: 65vh;
+                object-fit: contain;
+                filter: drop-shadow(0 12px 25px #0009);
+            }
+
+            .screen canvas[hidden] {
+                display: none;
+            }
+
+            .stage-note {
+                position: absolute;
+                bottom: 10px;
+                right: 12px;
+                font: 10px var(--mono);
+                color: #a1b0a3;
+                pointer-events: none;
+            }
+
+            .bottom-bar {
+                padding: 12px 16px;
+                border-top: 1px solid var(--line);
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+                flex-wrap: wrap;
+                font: 11px var(--mono);
+                color: var(--muted);
+            }
+
+            .uploadrow {
+                margin-top: 16px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .uploadrow p {
+                font-size: 12px;
+                flex: 1;
+                min-width: 160px;
+            }
+
+            .panel {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+
+            .panel-head {
+                padding: 20px 18px 16px;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .panel-head h2 {
+                font-size: 19px;
+                margin: 0 0 5px;
+                letter-spacing: -.4px;
+            }
+
+            .panel-head p {
+                font-size: 12px;
+            }
+
+            .presets {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 7px;
+                padding: 14px 18px;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .presets button {
+                font: 11px var(--mono);
+                padding: 9px 6px;
+                text-align: center;
+            }
+
+            .presets button.active {
+                color: var(--green);
+                border-color: #87b45c;
+                background: #26351f;
+            }
+
+            .group {
+                border-bottom: 1px solid var(--line);
+                padding: 0 18px;
+            }
+
+            .group:last-child {
+                border-bottom: 0;
+            }
+
+            .group summary {
+                padding: 16px 0;
+                cursor: pointer;
+                list-style: none;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-weight: 650;
+                font-size: 13px;
+            }
+
+            .group summary::-webkit-details-marker {
+                display: none;
+            }
+
+            .group summary:after {
+                content: '+';
+                font: 17px var(--mono);
+                color: var(--muted);
+            }
+
+            .group[open] summary:after {
+                content: '−';
+            }
+
+            .control {
+                margin-bottom: 15px;
+            }
+
+            .control label {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 12px;
+                color: #d4ded5;
+                gap: 10px;
+            }
+
+            .control output {
+                font: 11px var(--mono);
+                color: var(--green);
+            }
+
+            input[type=range] {
+                width: 100%;
+                margin: 9px 0 0;
+                height: 4px;
+                accent-color: var(--green);
+                cursor: pointer;
+            }
+
+            select {
+                width: 100%;
+                background: #111612;
+                border: 1px solid #3b473d;
+                border-radius: 6px;
+                color: var(--text);
+                padding: 7px 9px;
+                margin-top: 7px;
+                font-size: 12px;
+            }
+
+            input[type=checkbox] {
+                accent-color: var(--green);
+                width: 16px;
+                height: 16px;
+                margin: 0;
+            }
+
+            .panel-foot {
+                padding: 15px 18px;
+            }
+
+            .panel-foot button {
+                width: 100%;
+                font-size: 12px;
+            }
+
+            .notice {
+                margin-top: 14px;
+                font-size: 12px;
+                color: #e5bb86;
+                line-height: 1.5;
+            }
+
+            .notice:empty {
+                display: none;
+            }
+
+            .foot {
+                max-width: 1440px;
+                margin: auto;
+                border-top: 1px solid var(--line);
+                padding: 16px 32px 25px;
+                color: var(--muted);
+                font: 10px var(--mono);
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .foot span:first-child {
+                color: #b4c1b5;
+            }
+
+            @media (max-width:800px) {
+                .top {
+                    padding: 17px 16px;
+                }
+                .layout {
+                    grid-template-columns: 1fr;
+                    padding: 22px 16px;
+                    gap: 20px;
+                }
+                .stage {
+                    padding: 12px;
+                    min-height: 170px;
+                }
+                .screen canvas {
+                    max-height: 55vh;
+                }
+                .foot {
+                    padding: 16px;
+                }
+                .status {
+                    font-size: 10px;
+                }
+                .brand small {
+                    letter-spacing: .5px;
+                }
+            }
+
+            @media (prefers-reduced-motion:reduce) {
+                * {
+                    scroll-behavior: auto !important;
+                }
+            }
+
+            :root {
+                --bg: #1a171e;
+                --panel: #25202a;
+                --line: #51414f;
+                --muted: #c2afc0;
+                --text: #f3e7e8;
+                --green: #f0b9cb;
+                --mono: ui-monospace,SFMono-Regular,Consolas,monospace;
+            }
+
+            body {
+                background-color: var(--bg);
+                background-image: radial-gradient(#b797af19 1px,transparent 1px);
+                background-size: 12px 12px;
+            }
+
+            .top {
+                background: #1a171eee;
+            }
+
+            .logo {
+                background: #382938;
+                border-radius: 3px;
+                color: #f0b9cb;
+                font-size: 23px;
+            }
+
+            .brand b {
+                font-family: Georgia,serif;
+                font-weight: 400;
+                font-size: 24px;
+                letter-spacing: -.6px;
+            }
+
+            .brand small {
+                letter-spacing: 1px;
+            }
+
+            .dot.ok {
+                box-shadow: 0 0 10px #f0b9cb66;
+            }
+
+            .layout {
+                padding-top: 36px;
+            }
+
+            .eyebrow {
+                letter-spacing: 1.1px;
+                text-transform: none;
+            }
+
+            h1 {
+                font: normal clamp(37px,5.4vw,66px)/1 Georgia,serif;
+                letter-spacing: -2.3px;
+                margin: 10px 0 12px;
+            }
+
+            h1 em {
+                color: var(--green);
+                font-weight: 400;
+            }
+
+            .workspace>p {
+                max-width: 62ch;
+            }
+
+            .viewer,.panel {
+                border-radius: 4px;
+                box-shadow: 3px 4px 0 #0f0c13;
+            }
+
+            .bar,.bottom-bar {
+                background: #2b2430;
+            }
+
+            .bar-title {
+                color: #e6b7cc;
+            }
+
+            .stage {
+                background: radial-gradient(ellipse at center,#41303e,#110e15 80%);
+            }
+
+            .stage-note {
+                color: #c2afc0;
+            }
+
+            .stage.drag {
+                outline-color: var(--green);
+            }
+
+            button {
+                background: #302733;
+                border-radius: 3px;
+                font-weight: 500;
+            }
+
+            button:hover {
+                color: var(--green);
+                border-color: var(--green);
+            }
+
+            .primary {
+                color: #2b1c28;
+                background: #f0b9cb;
+            }
+
+            .primary:hover {
+                background: #f8d9e4;
+                color: #2b1c28;
+            }
+
+            .actions button[aria-pressed=true],.presets button.active {
+                color: #f8d9e4;
+                border-color: #c591ae;
+                background: #493044;
+            }
+
+            .panel-head h2 {
+                font: normal 25px Georgia,serif;
+                letter-spacing: -.4px;
+            }
+
+            .control label {
+                color: #e4d6df;
+            }
+
+            select {
+                background: #1d1821;
+                border-color: #51414f;
+            }
+
+            .foot span:first-child {
+                color: #f0b9cb;
+            }
+
+            .foot {
+                background: #1a171eee;
+            }
+
+            .preset-note {
+                padding: 0 18px 14px;
+                border-bottom: 1px solid var(--line);
+                font: 11px/1.6 var(--mono);
+                color: var(--muted);
+            }
+
+            .presets {
+                border-bottom: 0;
+                padding-bottom: 9px;
+            }
+
+            .notice {
+                color: #ebc997;
+            }
+
+            .foot a {
+                color: inherit;
+            }
+
+            .logo-heart {
+              width: 29px;
+              height: 29px;
+              fill: none;
+              stroke: currentColor;
+              stroke-width: 2.4;
+              stroke-linecap: round;
+              stroke-linejoin: round;
+          }
+
+          .heart-ghost {
+              stroke: #986681;
+              opacity: .55;
+              animation: ghost-glitch 6s infinite;
+          }
+
+          .heart-static {
+              stroke-width: 1.7;
+              opacity: .8;
+              animation: static-glitch 6s infinite;
+          }
+
+          @keyframes ghost-glitch {
+              0%, 91%, 96%, 100% {
+                  opacity: .55;
+                  translate: 0;
+              }
+
+              92%, 94% {
+                  opacity: .9;
+                  translate: -4px 0;
+              }
+
+              93%, 95% {
+                  opacity: .2;
+                  translate: 3px 0;
+              }
+          }
+
+          @keyframes static-glitch {
+              0%, 91%, 96%, 100% {
+                  opacity: .8;
+                  translate: 0;
+              }
+
+              92%, 94% {
+                  opacity: .2;
+                  translate: 4px 0;
+              }
+
+              93%, 95% {
+                  opacity: 1;
+                  translate: -3px 0;
+              }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+              .logo-heart * {
+                  animation: none;
+              }
+          }
+
+            @media (max-width:800px) {
+                .layout {
+                    padding-top: 24px;
+                }
+                h1 {
+                    letter-spacing: -1.2px;
+                }
+                .brand b {
+                    font-size: 21px;
+                }
+                .status {
+                    max-width: 140px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <header class="top">
+            <div class="brand">
+                <div class="logo" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" class="logo-heart">
+                      <defs>
+                          <path
+                              id="heart"
+                              d="M32 51 L14 33
+                                C-1 15 20 4 32 21
+                                C44 4 65 15 50 33 Z"
+                          />
+
+                          <clipPath id="heart-top">
+                              <rect width="64" height="25"/>
+                          </clipPath>
+
+                          <clipPath id="heart-middle">
+                              <rect y="28" width="64" height="9"/>
+                          </clipPath>
+
+                          <clipPath id="heart-bottom">
+                              <rect y="40" width="64" height="24"/>
+                          </clipPath>
+                      </defs>
+
+                      <use
+                          href="#heart"
+                          class="heart-ghost"
+                          transform="translate(3 -1)"
+                      />
+
+                      <g class="heart-signal">
+                          <g clip-path="url(#heart-top)">
+                              <use href="#heart"/>
+                          </g>
+
+                          <g clip-path="url(#heart-middle)">
+                              <use href="#heart"
+                                  transform="translate(4 0)"/>
+                          </g>
+
+                          <g clip-path="url(#heart-bottom)">
+                              <use href="#heart"
+                                  transform="translate(-2 0)"/>
+                          </g>
+                      </g>
+
+                      <path
+                          class="heart-static"
+                          d="M7 26.5H20
+                            M45 26.5H58
+                            M3 38.5H17
+                            M44 38.5H61"
+                      />
+                  </svg>
+              </div>
+                <div>
+                    <b>mala recepción</b>
+                    <small>analog signal lab</small>
+                </div>
+            </div>
+            <div class="status" role="status">
+                <span class="dot" id="dot"></span>
+                <span id="engine">Buscando señal…</span>
+            </div>
+        </header>
+
+        <main class="layout">
+            <section class="workspace">
+                <div class="eyebrow">01 / imagen y ruido</div>
+                <h1>mala <em>recepción.</em></h1>
+                <p>Un pequeño juguete para hacer que tus imágenes parezcan haber pasado por un televisor de tubo. Ajusta la señal en tiempo real y guárdala cuando te guste.</p>
+                <div class="viewer">
+                    <div class="bar">
+                        <span class="bar-title">CH 01 / MONITOR</span>
+                        <div class="actions">
+                            <button id="compare" aria-pressed="false">Ver original</button>
+                            <button id="pause" aria-pressed="false">Ⅱ Pausar</button>
+                        </div>
+                    </div>
+                    <div class="stage" id="stage">
+                        <div class="screen">
+                            <canvas id="out" width="960" height="640" aria-label="Imagen con efecto CRT"></canvas>
+                            <canvas id="src" width="960" height="640" hidden aria-label="Imagen original"></canvas>
+                        </div>
+                        <span class="stage-note" id="mode">CRT / EN VIVO</span>
+                    </div>
+                    <div class="bottom-bar">
+                        <span id="filename">CANAL_01.PNG</span>
+                        <span id="dims">960 × 640 PX</span>
+                    </div>
+                </div>
+                <div class="uploadrow">
+                    <input type="file" id="file" accept="image/*" hidden>
+                    <button id="upload">＋ Abrir imagen</button>
+                    <button id="download" class="primary" disabled>↓ Guardar PNG</button>
+                    <button id="demo">Volver al canal 01</button>
+                    <p>Arrastra una imagen aquí. Lo que subas se queda en tu dispositivo.</p>
+                </div>
+                <div class="notice" id="notice" role="status"></div>
+            </section>
+            <aside class="panel">
+                <div class="panel-head">
+                    <div class="eyebrow">02 / ajustes de señal</div>
+                    <h2>perillas y otras cosas</h2>
+                    <p>Elige un canal o sintoniza a mano.</p>
+                </div>
+                <div class="presets" id="presets">
+                    <button data-preset="original" class="active">01 / en casa</button>
+                    <button data-preset="arcade">02 / game over</button>
+                    <button data-preset="vhs">03 / cinta usada</button>
+                    <button data-preset="clean">04 / 2:47 a.m.</button>
+                    <button data-preset="dream">05 / casi un recuerdo</button>
+                    <button data-preset="lost">06 / mala recepción</button>
+                </div>
+                <p id="preset-note" class="preset-note" aria-live="polite">El televisor que siempre estuvo en casa.</p>
+                <div id="controls"></div>
+                <div class="panel-foot">
+                    <button id="reset">↺ Restablecer señal</button>
+                </div>
+            </aside>
+        </main>
+
+        <footer class="foot">
+            <span>HECHO POR TOAN</span>
+            <span>SIN SERVIDORES · HECHO PARA PERDER EL TIEMPO</span>
+        </footer>
+        <script>
+            "use strict";
+
+            function setup(device, frame) {
+                cleanup(device, frame);
+                frame.state.shaderModule = device.createShaderModule({
+                    code: `
+            diagnostic(off,derivative_uniformity);
+
+            struct Uniforms {
+              params0: vec4f,
+              params1: vec4f,
+              params2: vec4f,
+              params3: vec4f,
+              dims: vec4f,
+              params4: vec4f,
+            }
+            @group(0) @binding(0) var<uniform> u: Uniforms;
+            @group(0) @binding(1) var samp: sampler;
+            @group(0) @binding(2) var inputTex: texture_2d<f32>;
+
+            struct VsIn { @location(0) pos: vec2f, @location(1) uv: vec2f };
+            struct VsOut { @builtin(position) position: vec4f, @location(0) uv: vec2f };
+
+            const TAU = 6.28318530718;
+            const PI = 3.14159265359;
+            const PHASE120 = 2.09439510239;
+
+            @vertex fn vs_main(in: VsIn) -> VsOut {
+              var out: VsOut;
+              out.position = vec4f(in.pos, 0.0, 1.0);
+              out.uv = in.uv;
+              return out;
+            }
+
+            fn coverage(p: vec2f, texel: vec2f) -> f32 {
+              let fx = smoothstep(0.0, texel.x, p.x) * (1.0 - smoothstep(1.0 - texel.x, 1.0, p.x));
+              let fy = smoothstep(0.0, texel.y, p.y) * (1.0 - smoothstep(1.0 - texel.y, 1.0, p.y));
+              return fx * fy;
+            }
+
+            fn sampleRaw(p: vec2f) -> vec4f {
+              return textureSampleLevel(inputTex, samp, clamp(p, vec2f(0.0), vec2f(1.0)), 0.0);
+            }
+
+            fn hash21(p: vec2f) -> f32 {
+              var h = fract(vec3f(p.x, p.y, p.x) * 0.1031);
+              h = h + dot(h, h.yzx + 33.33);
+              return fract((h.x + h.y) * h.z);
+            }
+
+            fn hash31(p: vec3f) -> f32 {
+              var h = fract(p * vec3f(0.1031, 0.1030, 0.0973));
+              h = h + vec3f(dot(h, h.yzx + 33.33));
+              return fract((h.x + h.y) * h.z);
+            }
+
+            fn barrel(
+              uv: vec2f,
+              aspect: vec2f,
+              curvature: f32,
+              scale: vec2f,
+            ) -> vec2f {
+              var c = (uv * 2.0 - 1.0) * aspect;
+              let r2 = dot(c, c);
+              c = c * (1.0 + curvature * 0.35 * r2) * scale;
+              return (c / aspect) * 0.5 + 0.5;
+            }
+
+            fn aberrationOffset(
+              screenUv: vec2f,
+              aspect: vec2f,
+              amount: f32,
+              scheme: f32,
+              texel: vec2f,
+            ) -> vec2f {
+              let p = screenUv * 2.0 - 1.0;
+              let c = p * aspect;
+              let radius = length(c);
+              let normalizedRadial = c / max(radius, 0.000001);
+              let radialDirection = select(
+                vec2f(1.0, 0.0),
+                normalizedRadial,
+                radius > 0.0001,
+              );
+              let radialLevel = clamp(radius / sqrt(2.0), 0.0, 1.0);
+
+              let radialPixels = radialDirection *
+                (amount * (0.72 + 0.48 * radialLevel));
+              let horizontalPixels = vec2f(amount * 1.15, 0.0);
+              let convergenceBase = vec2f(0.95, -0.55);
+              let convergenceField = vec2f(p.x * 0.18, p.y * 0.22);
+              let convergencePixels = (convergenceBase + convergenceField) * amount;
+
+              var offsetPixels = radialPixels;
+              if (scheme > 0.5 && scheme < 1.5) {
+                offsetPixels = horizontalPixels;
+              } else if (scheme >= 1.5) {
+                offsetPixels = convergencePixels;
+              }
+
+              return offsetPixels * texel;
+            }
+
+            fn grilleProfile(theta: vec3f, pitch: f32) -> vec3f {
+              let fundamentalAA = smoothstep(2.0, 3.0, pitch);
+              let secondAA = smoothstep(2.0, 3.0, pitch * 0.5);
+              return vec3f(0.375)
+                + 0.5 * fundamentalAA * cos(theta)
+                + 0.125 * secondAA * cos(theta * 2.0);
+            }
+
+            fn softProfile(theta: f32, period: f32) -> f32 {
+              return 0.5 + 0.5 * smoothstep(2.0, 3.0, period) * cos(theta);
+            }
+
+            fn softProfile3(theta: vec3f, period: f32) -> vec3f {
+              return vec3f(0.5) + 0.5 * smoothstep(2.0, 3.0, period) * cos(theta);
+            }
+
+            @fragment fn fs_main(in: VsOut) -> @location(0) vec4f {
+              let curvature = u.params0.x;
+              let scanAmtRaw = u.params0.y;
+              let maskAmt = clamp(u.params0.z, 0.0, 1.0);
+              let aberr = u.params0.w;
+              let bright = u.params1.y;
+              let scanSize = max(u.params1.z, 1.0);
+              let t = u.params1.w;
+              let flickerAmt = u.params2.x;
+              let noiseAmt = u.params2.y;
+              let rollSpeed = u.params2.z;
+              let jitterAmt = u.params2.w;
+              let noiseSize = max(u.params3.y, 1.0);
+              let clipCurve = u.params3.z > 0.5;
+              let maskPitch = clamp(u.params3.w, 2.0, 12.0);
+              let maskType = u.dims.z;
+              let vigAmt = clamp(u.dims.w, 0.0, 1.0);
+              let aberrationScheme = u.params4.x;
+
+              let inDims = max(vec2f(textureDimensions(inputTex, 0)), vec2f(1.0));
+              let inTexel = 1.0 / inDims;
+              let pointStep = inTexel * u.params4.y;
+              let outDims = max(u.dims.xy, vec2f(1.0));
+
+              let aspectRaw = vec2f(outDims.x / outDims.y, 1.0);
+              let aspect = aspectRaw / (length(aspectRaw) / sqrt(2.0));
+
+              let edgeFit = vec2f(
+                1.0 / (1.0 + curvature * 0.35 * aspect.x * aspect.x),
+                1.0 / (1.0 + curvature * 0.35 * aspect.y * aspect.y),
+              );
+
+              let edgeAllowancePixels = 0.5;
+              let jitterReserveUv = clamp(jitterAmt, 0.0, 1.0) * 3.9 * pointStep.x;
+              let reserveUv = vec2f(
+                jitterReserveUv + edgeAllowancePixels * inTexel.x,
+                edgeAllowancePixels * inTexel.y,
+              );
+              let availableSpan = max(
+                vec2f(1.0) - 2.0 * reserveUv,
+                vec2f(0.05),
+              );
+              let clipFit = edgeFit / availableSpan;
+
+              let cornerFitValue = 1.0 / (1.0 + 0.7 * curvature);
+              let rectangularFit = vec2f(cornerFitValue);
+              let barrelScale = select(rectangularFit, clipFit, clipCurve);
+
+              let scanAmt = scanAmtRaw * mix(0.6, 1.0, smoothstep(1.0, 2.5, scanSize));
+              let scanNorm = 1.0 / (1.0 - scanAmt * 0.5);
+
+              var warped = barrel(in.uv, aspect, curvature, barrelScale);
+
+              let lineId = floor(warped.y * outDims.y / scanSize);
+              let lineNoise = hash21(vec2f(lineId, floor(t * 24.0))) - 0.5;
+              let drift = sin(t * 1.7 + warped.y * 9.0) * 0.5;
+              let jitterX = jitterAmt * (lineNoise * 0.9 + drift * 0.4) * pointStep.x * 6.0;
+              warped = vec2f(warped.x + jitterX, warped.y);
+
+              let cov = select(1.0, coverage(warped, inTexel), clipCurve);
+
+              let dir = aberrationOffset(
+                in.uv,
+                aspect,
+                aberr,
+                aberrationScheme,
+                pointStep,
+              );
+              let sr = sampleRaw(warped + dir);
+              let sg = sampleRaw(warped);
+              let sb = sampleRaw(warped - dir);
+
+              let sharedAlpha = max(sr.a, max(sg.a, sb.a));
+              let separatedRgb = min(
+                vec3f(sr.r, sg.g, sb.b),
+                vec3f(sharedAlpha),
+              );
+              var colorSample = vec4f(separatedRgb, sharedAlpha) * cov;
+
+              let py = warped.y * outDims.y + t * 6.0;
+              let scan = (1.0 - scanAmt * 0.5 * (1.0 - cos(TAU * py / scanSize))) * scanNorm;
+              colorSample = vec4f(colorSample.rgb * scan, colorSample.a);
+
+              let rollPos = fract(warped.y + t * rollSpeed * 0.12);
+              let band = smoothstep(0.0, 0.06, rollPos) *
+                (1.0 - smoothstep(0.06, 0.22, rollPos));
+              colorSample = vec4f(
+                colorSample.rgb *
+                  (1.0 + band * 0.35 * step(0.001, rollSpeed)),
+                colorSample.a,
+              );
+
+              var col = colorSample.rgb;
+              let alpha = colorSample.a;
+
+              let baseWarp = barrel(in.uv, aspect, curvature, barrelScale);
+
+              let px = in.uv.x * outDims.x;
+              let pyMask = in.uv.y * outDims.y;
+
+              var profile = vec3f(1.0);
+              var profileMean = 1.0;
+
+              if (maskType < 0.5) {
+                let th = px * (TAU / maskPitch);
+                profile = grilleProfile(
+                  vec3f(th, th - PHASE120, th + PHASE120),
+                  maskPitch,
+                );
+                profileMean = 0.375;
+              } else if (maskType < 1.5) {
+                let th = px * (TAU / maskPitch);
+                let hp = grilleProfile(
+                  vec3f(th, th - PHASE120, th + PHASE120),
+                  maskPitch,
+                );
+                let slotPeriod = maskPitch * 2.0;
+                let tie = softProfile(pyMask * (TAU / slotPeriod), slotPeriod);
+                let vTrans = 1.0 - 0.75 * tie;
+                profile = hp * vTrans;
+                profileMean = 0.234375;
+              } else {
+                let rowPeriod = maskPitch * 0.8660254;
+                let rowPos = pyMask / rowPeriod;
+                let rowIdx = floor(rowPos);
+                let odd = rowIdx - 2.0 * floor(rowIdx * 0.5);
+                let th = (px + odd * maskPitch * 0.5) * (TAU / maskPitch);
+                let hp = softProfile3(
+                  vec3f(th, th - PHASE120, th + PHASE120),
+                  maskPitch,
+                );
+                let vp = softProfile((rowPos - rowIdx) * TAU - PI, rowPeriod);
+                profile = hp * vp;
+                profileMean = 0.25;
+              }
+
+              let maskFloor = 0.03;
+              let maskSpan = 1.8;
+              let maskRaw = vec3f(maskFloor) + maskSpan * profile;
+              let maskGain = maskRaw / (maskFloor + maskSpan * profileMean);
+              col = col * mix(vec3f(1.0), maskGain, maskAmt);
+
+              let flick = 1.0 + flickerAmt *
+                (sin(t * 37.0) * 0.5 + sin(t * 11.3) * 0.3) * 0.06;
+              col = col * flick;
+
+              let field = floor(t * 24.0);
+              let gp = floor(baseWarp * outDims / noiseSize);
+              let white = hash31(vec3f(gp, field));
+              let hiss = hash21(vec2f(
+                floor(baseWarp.y * outDims.y / noiseSize),
+                field * 1.7,
+              )) - 0.5;
+              let staticLvl = clamp(white + hiss * 0.35, 0.0, 1.0);
+              let nMix = clamp(noiseAmt, 0.0, 1.0) * 0.55 * alpha;
+              col = mix(col, vec3f(staticLvl) * alpha, nMix);
+              col = col * (1.0 + (white - 0.5) * noiseAmt * 0.25);
+
+              let cc = (baseWarp * 2.0 - 1.0) * aspect;
+              let r2 = dot(cc, cc);
+              let vigStrength = 3.0 * vigAmt * vigAmt * (0.35 + 0.65 * vigAmt);
+              let vigSpread = clamp(
+                vigAmt * vigAmt * (0.6 + 0.4 * clamp(curvature, 0.0, 1.0)),
+                0.0,
+                1.0,
+              );
+              let vigInner = mix(1.4, 0.0, vigSpread);
+              let v = 1.0 - vigStrength * smoothstep(vigInner, 2.0, r2);
+              col = col * max(v, 0.0) * bright;
+
+              let kneeStart = 0.8;
+              let knee = alpha * kneeStart;
+              let kneeRoom = max(alpha - knee, 0.000001);
+              let excess = max(col - vec3f(knee), vec3f(0.0));
+              let compressed = vec3f(knee) + vec3f(kneeRoom) *
+                (vec3f(1.0) - exp(-excess / vec3f(kneeRoom)));
+              col = select(col, compressed, col > vec3f(knee));
+
+              return vec4f(clamp(col, vec3f(0.0), vec3f(alpha)), alpha);
+            }
+            `,
+                });
+                frame.state.quad = device.createBuffer({
+                    size: 6 * 4 * 4,
+                    usage: GPUBufferUsage.VERTEX,
+                    mappedAtCreation: true,
+                });
+                new Float32Array(frame.state.quad.getMappedRange()).set([
+                    -1,
+                    -1,
+                    0,
+                    1,
+                    1,
+                    -1,
+                    1,
+                    1,
+                    -1,
+                    1,
+                    0,
+                    0,
+                    -1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    -1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0,
+                ]);
+                frame.state.quad.unmap();
+                frame.state.uniformBuf = device.createBuffer({
+                    size: 96,
+                    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+                });
+                frame.state.sampler = device.createSampler({
+                    magFilter: "linear",
+                    minFilter: "linear",
+                });
+            }
+
+            function cleanup(device, frame) {
+                var state = frame.state;
+                if (state == null)
+                    return;
+                if (state.quad != null) {
+                    state.quad.destroy();
+                    state.quad = null;
+                }
+                if (state.uniformBuf != null) {
+                    state.uniformBuf.destroy();
+                    state.uniformBuf = null;
+                }
+                state.pipeline = null;
+                state.pipelineFormat = null;
+            }
+
+            function render(device, frame) {
+                var state = frame.state;
+                if (frame.input == null) {
+                    var clearEncoder = device.createCommandEncoder();
+                    var clearPass = clearEncoder.beginRenderPass({
+                        colorAttachments: [
+                            {
+                                view: frame.output.createView(),
+                                loadOp: "clear",
+                                clearValue: {
+                                    r: 0,
+                                    g: 0,
+                                    b: 0,
+                                    a: 0
+                                },
+                                storeOp: "store",
+                            }
+                        ],
+                    });
+                    clearPass.end();
+                    device.queue.submit([clearEncoder.finish()]);
+                    return;
+                }
+                if (state.pipelineFormat !== frame.output.format) {
+                    state.pipeline = device.createRenderPipeline({
+                        layout: "auto",
+                        vertex: {
+                            module: state.shaderModule,
+                            entryPoint: "vs_main",
+                            buffers: [
+                                {
+                                    arrayStride: 16,
+                                    attributes: [
+                                        {
+                                            shaderLocation: 0,
+                                            format: "float32x2",
+                                            offset: 0
+                                        },
+                                        {
+                                            shaderLocation: 1,
+                                            format: "float32x2",
+                                            offset: 8
+                                        },
+                                    ],
+                                }
+                            ],
+                        },
+                        fragment: {
+                            module: state.shaderModule,
+                            entryPoint: "fs_main",
+                            targets: [
+                                {
+                                    format: frame.output.format
+                                }
+                            ],
+                        },
+                        primitive: {
+                            topology: "triangle-list"
+                        },
+                    });
+                    state.pipelineFormat = frame.output.format;
+                }
+                var params = frame.params;
+                var time = (frame.time * 0.001 * params.speed) % 1024;
+                var noise01 = params.noise / 100;
+                var scanlines01 = params.scanlines / 100;
+                var curvature01 = params.curvature / 100;
+                var jitter01 = params.jitter / 100;
+                var vignette01 = params.vignette / 100;
+                var mask01 = params.mask / 100;
+                var aberrationPixels = params.aberration / 100 * 12;
+                var brightnessGain = Math.pow(2, params.brightness);
+                var flicker01 = params.flicker / 100;
+                var clipToCurve = params.clipToCurve ? 1 : 0;
+                device.queue.writeBuffer(state.uniformBuf, 0, new Float32Array([
+                    curvature01,
+                    scanlines01,
+                    mask01,
+                    aberrationPixels,
+                    0,
+                    brightnessGain,
+                    params.scanlineSize,
+                    time,
+                    flicker01,
+                    noise01,
+                    params.rollSpeed,
+                    jitter01,
+                    0,
+                    params.noiseSize,
+                    clipToCurve,
+                    params.maskPitch,
+                    (frame.output.physicalWidth ?? frame.output.width) / frame.renderScale,
+                    (frame.output.physicalHeight ?? frame.output.height) / frame.renderScale,
+                    params.maskType,
+                    vignette01,
+                    params.aberrationScheme,
+                    frame.renderScale,
+                    0,
+                    0,
+                ]));
+                var bindGroup = device.createBindGroup({
+                    layout: state.pipeline.getBindGroupLayout(0),
+                    entries: [
+                        {
+                            binding: 0,
+                            resource: {
+                                buffer: state.uniformBuf
+                            }
+                        },
+                        {
+                            binding: 1,
+                            resource: state.sampler
+                        },
+                        {
+                            binding: 2,
+                            resource: frame.input.createView()
+                        },
+                    ],
+                });
+                var encoder = device.createCommandEncoder();
+                var pass = encoder.beginRenderPass({
+                    colorAttachments: [
+                        {
+                            view: frame.output.createView(),
+                            loadOp: "clear",
+                            clearValue: {
+                                r: 0,
+                                g: 0,
+                                b: 0,
+                                a: 0
+                            },
+                            storeOp: "store",
+                        }
+                    ],
+                });
+                pass.setPipeline(state.pipeline);
+                pass.setBindGroup(0, bindGroup);
+                pass.setVertexBuffer(0, state.quad);
+                pass.draw(6);
+                pass.end();
+                device.queue.submit([encoder.finish()]);
+            }
+
+            const glVS = `#version 300 es
+            in vec2 pos;
+            in vec2 uv;
+            out vec2 vUV;
+            void main() {
+                gl_Position = vec4(pos, 0., 1.);
+                vUV = uv;
+            }
+            `;
+            const glFS = `#version 300 es
+            precision highp float;
+            in vec2 vUV;
+            out vec4 frag;
+            uniform sampler2D inputTex;
+            uniform vec4 p[6];
+            const float TAU = 6.28318530718, PI = 3.14159265359, PHASE120 = 2.09439510239;
+            float coverage(vec2 q, vec2 texel) {
+                vec2 f = smoothstep(vec2(0.), texel, q) * (1. - smoothstep(1. - texel, vec2(1.), q));
+                return f.x * f.y;
+            }
+            vec4 sampleRaw(vec2 q) {
+                return texture(inputTex, clamp(q, 0., 1.));
+            }
+            float hash21(vec2 q) {
+                vec3 h = fract(vec3(q.x, q.y, q.x) * .1031);
+                h += dot(h, h.yzx + 33.33);
+                return fract((h.x + h.y) * h.z);
+            }
+            float hash31(vec3 q) {
+                vec3 h = fract(q * vec3(.1031, .1030, .0973));
+                h += dot(h, h.yzx + 33.33);
+                return fract((h.x + h.y) * h.z);
+            }
+            vec2 barrel(vec2 uv, vec2 aspect, float curvature, vec2 scale) {
+                vec2 c = (uv * 2. - 1.) * aspect;
+                c *= (1. + curvature * .35 * dot(c, c)) * scale;
+                return(c / aspect) * .5 + .5;
+            }
+            vec2 aberrationOffset(vec2 uv, vec2 aspect, float amount, float scheme, vec2 texel) {
+                vec2 q = uv * 2. - 1., c = q * aspect;
+                float radius = length(c);
+                vec2 radial = radius > .0001 ? c / max(radius, .000001) : vec2(1., 0.);
+                vec2 offset = radial * (amount * (.72 + .48 * clamp(radius / sqrt(2.), 0., 1.)));
+                if (scheme > .5 && scheme < 1.5) offset = vec2(amount * 1.15, 0.);
+                else if (scheme >= 1.5) offset = (vec2(.95, -.55) + q * vec2(.18, .22)) * amount;
+                return offset * texel;
+            }
+            vec3 grilleProfile(vec3 th, float pitch) {
+                return vec3(.375) + .5 * smoothstep(2., 3., pitch) * cos(th) + .125 * smoothstep(2., 3., pitch * .5) * cos(th * 2.);
+            }
+            float softProfile(float th, float period) {
+                return .5 + .5 * smoothstep(2., 3., period) * cos(th);
+            }
+            vec3 softProfile3(vec3 th, float period) {
+                return vec3(.5) + .5 * smoothstep(2., 3., period) * cos(th);
+            }
+            void main() {
+                float curvature = p[0].x,
+                    scanAmtRaw = p[0].y,
+                    maskAmt = clamp(p[0].z, 0., 1.),
+                    aberr = p[0].w,
+                    bright = p[1].y,
+                    scanSize = max(p[1].z, 1.),
+                    t = p[1].w,
+                    flickerAmt = p[2].x,
+                    noiseAmt = p[2].y,
+                    rollSpeed = p[2].z,
+                    jitterAmt = p[2].w,
+                    noiseSize = max(p[3].y, 1.),
+                    maskPitch = clamp(p[3].w, 2., 12.),
+                    maskType = p[4].z,
+                    vigAmt = clamp(p[4].w, 0., 1.);
+                bool clipCurve = p[3].z > .5;
+                vec2 inDims = max(vec2(textureSize(inputTex, 0)), vec2(1.)),
+                    inTexel = 1. / inDims,
+                    pointStep = inTexel * p[5].y,
+                    outDims = max(p[4].xy, vec2(1.));
+                vec2 aspectRaw = vec2(outDims.x / outDims.y, 1.), aspect = aspectRaw / (length(aspectRaw) / sqrt(2.));
+                vec2 edgeFit = 1. / (1. + curvature * .35 * aspect * aspect);
+                float jitterReserveUv = clamp(jitterAmt, 0., 1.) * 3.9 * pointStep.x;
+                vec2 reserveUv = vec2(jitterReserveUv + .5 * inTexel.x, .5 * inTexel.y),
+                    availableSpan = max(vec2(1.) - 2. * reserveUv, vec2(.05));
+                vec2 barrelScale = clipCurve ? edgeFit / availableSpan : vec2(1. / (1. + .7 * curvature));
+                float scanAmt = scanAmtRaw * mix(.6, 1., smoothstep(1., 2.5, scanSize)), scanNorm = 1. / (1. - scanAmt * .5);
+                vec2 warped = barrel(vUV, aspect, curvature, barrelScale);
+                float lineId = floor(warped.y * outDims.y / scanSize),
+                    lineNoise = hash21(vec2(lineId, floor(t * 24.))) - .5,
+                    drift = sin(t * 1.7 + warped.y * 9.) * .5;
+                warped.x += jitterAmt * (lineNoise * .9 + drift * .4) * pointStep.x * 6.;
+                float cov = clipCurve ? coverage(warped, inTexel) : 1.;
+                vec2 dir = aberrationOffset(vUV, aspect, aberr, p[5].x, pointStep);
+                vec4 sr = sampleRaw(warped + dir), sg = sampleRaw(warped), sb = sampleRaw(warped - dir);
+                float alpha = max(sr.a, max(sg.a, sb.a)) * cov;
+                vec3 col = min(vec3(sr.r, sg.g, sb.b), vec3(max(sr.a, max(sg.a, sb.a)))) * cov;
+                float py = warped.y * outDims.y + t * 6., scan = (1. - scanAmt * .5 * (1. - cos(TAU * py / scanSize))) * scanNorm;
+                col *= scan;
+                float rollPos = fract(warped.y + t * rollSpeed * .12),
+                    band = smoothstep(0., .06, rollPos) * (1. - smoothstep(.06, .22, rollPos));
+                col *= 1. + band * .35 * step(.001, rollSpeed);
+                vec2 baseWarp = barrel(vUV, aspect, curvature, barrelScale);
+                float px = vUV.x * outDims.x, pyMask = vUV.y * outDims.y;
+                vec3 profile = vec3(1.);
+                float profileMean = 1.;
+                if (maskType < .5) {
+                    float th = px * (TAU / maskPitch);
+                    profile = grilleProfile(vec3(th, th - PHASE120, th + PHASE120), maskPitch);
+                    profileMean = .375;
+                } else if (maskType < 1.5) {
+                    float th = px * (TAU / maskPitch);
+                    vec3 hp = grilleProfile(vec3(th, th - PHASE120, th + PHASE120), maskPitch);
+                    float slotPeriod = maskPitch * 2., tie = softProfile(pyMask * (TAU / slotPeriod), slotPeriod);
+                    profile = hp * (1. - .75 * tie);
+                    profileMean = .234375;
+                } else {
+                    float rowPeriod = maskPitch * .8660254,
+                        rowPos = pyMask / rowPeriod,
+                        rowIdx = floor(rowPos),
+                        odd = rowIdx - 2. * floor(rowIdx * .5),
+                        th = (px + odd * maskPitch * .5) * (TAU / maskPitch);
+                    vec3 hp = softProfile3(vec3(th, th - PHASE120, th + PHASE120), maskPitch);
+                    profile = hp * softProfile((rowPos - rowIdx) * TAU - PI, rowPeriod);
+                    profileMean = .25;
+                }
+                vec3 maskGain = (vec3(.03) + 1.8 * profile) / (.03 + 1.8 * profileMean);
+                col *= mix(vec3(1.), maskGain, maskAmt);
+                col *= 1. + flickerAmt * (sin(t * 37.) * .5 + sin(t * 11.3) * .3) * .06;
+                float field = floor(t * 24.);
+                vec2 gp = floor(baseWarp * outDims / noiseSize);
+                float white = hash31(vec3(gp, field)),
+                    hiss = hash21(vec2(floor(baseWarp.y * outDims.y / noiseSize), field * 1.7)) - .5,
+                    staticLvl = clamp(white + hiss * .35, 0., 1.),
+                    nMix = clamp(noiseAmt, 0., 1.) * .55 * alpha;
+                col = mix(col, vec3(staticLvl) * alpha, nMix);
+                col *= 1. + (white - .5) * noiseAmt * .25;
+                vec2 cc = (baseWarp * 2. - 1.) * aspect;
+                float r2 = dot(cc, cc),
+                    vigStrength = 3. * vigAmt * vigAmt * (.35 + .65 * vigAmt),
+                    vigSpread = clamp(vigAmt * vigAmt * (.6 + .4 * clamp(curvature, 0., 1.)), 0., 1.),
+                    vigInner = mix(1.4, 0., vigSpread),
+                    v = 1. - vigStrength * smoothstep(vigInner, 2., r2);
+                col *= max(v, 0.) * bright;
+                float knee = alpha * .8, kneeRoom = max(alpha - knee, .000001);
+                vec3 excess = max(col - vec3(knee), vec3(0.)),
+                    compressed = vec3(knee) + vec3(kneeRoom) * (vec3(1.) - exp(-excess / vec3(kneeRoom)));
+                col = mix(col, compressed, greaterThan(col, vec3(knee)));
+                frag = vec4(clamp(col, vec3(0.), vec3(alpha)), alpha);
+            }
+            `;
+            const $ = id => document.getElementById(id);
+            const source = $("src"), ctx = source.getContext("2d");
+            let output = $("out");
+            const groups = [
+                [
+                    "Geometría",
+                    [
+                        ["curvature", "Curvatura", 100, 0, 100, 1, "%"],
+                        ["clipToCurve", "Recortar a la curva", true],
+                        ["vignette", "Viñeta", 80, 0, 100, 1, "%"]
+                    ]
+                ],
+                [
+                    "Fósforo y líneas",
+                    [
+                        ["mask", "Máscara", 30, 0, 100, 1, "%"],
+                        [
+                            "maskType",
+                            "Tipo de máscara",
+                            0,
+                            ["Aperture grille", "Slot", "Shadow"]
+                        ],
+                        ["maskPitch", "Tamaño de máscara", 12, 2, 12, 0.5, " px"],
+                        ["scanlines", "Líneas de barrido", 20, 0, 100, 1, "%"],
+                        ["scanlineSize", "Tamaño de líneas", 8, 1, 32, 0.5, " px"]
+                    ]
+                ],
+                [
+                    "Color y óptica",
+                    [
+                        ["aberration", "Dispersión RGB", 47, 0, 100, 1, "%"],
+                        [
+                            "aberrationScheme",
+                            "Tipo de dispersión",
+                            0,
+                            ["Radial", "Horizontal", "Convergencia"]
+                        ],
+                        ["brightness", "Brillo", 0, -1, 1, 0.01, " EV"]
+                    ]
+                ],
+                [
+                    "Ruido y movimiento",
+                    [
+                        ["flicker", "Parpadeo", 62, 0, 100, 1, "%"],
+                        ["noise", "Estática", 20, 0, 100, 1, "%"],
+                        ["noiseSize", "Tamaño de estática", 1, 1, 8, 0.5, " px"],
+                        ["rollSpeed", "Velocidad de barrido", 5, 0, 5, 0.01, ""],
+                        ["jitter", "Inestabilidad horizontal", 3, 0, 100, 1, "%"],
+                        ["speed", "Velocidad de animación", 0.78, 0, 3, 0.01, "×"]
+                    ]
+                ]
+            ];
+            const defaults = Object.fromEntries(groups.flatMap(g => g[1].map(x => [x[0], x[2]])));
+            let params = {
+                ...defaults
+            };
+            const controls = {};
+            const presets = {
+                original: {},
+                arcade: {
+                    curvature: 45,
+                    mask: 55,
+                    maskPitch: 5,
+                    scanlines: 55,
+                    scanlineSize: 4,
+                    aberration: 12,
+                    vignette: 55,
+                    noise: 6,
+                    flicker: 14,
+                    rollSpeed: 0,
+                    jitter: 1,
+                    brightness: 0.16
+                },
+                vhs: {
+                    curvature: 20,
+                    clipToCurve: false,
+                    mask: 8,
+                    scanlines: 26,
+                    scanlineSize: 5,
+                    aberration: 72,
+                    aberrationScheme: 1,
+                    noise: 42,
+                    noiseSize: 2,
+                    jitter: 50,
+                    rollSpeed: 1.2,
+                    flicker: 35,
+                    vignette: 35
+                },
+                clean: {
+                    curvature: 18,
+                    mask: 18,
+                    maskPitch: 4,
+                    scanlines: 15,
+                    scanlineSize: 3,
+                    aberration: 8,
+                    flicker: 0,
+                    noise: 3,
+                    rollSpeed: 0,
+                    jitter: 0,
+                    vignette: 25
+                }
+            };
+            Object.assign(presets, {
+                dream: {
+                    curvature: 30,
+                    mask: 14,
+                    maskPitch: 5,
+                    scanlines: 12,
+                    scanlineSize: 3,
+                    aberration: 36,
+                    aberrationScheme: 0,
+                    noise: 12,
+                    noiseSize: 1.5,
+                    jitter: 2,
+                    rollSpeed: 0,
+                    flicker: 8,
+                    vignette: 48,
+                    brightness: 0.2
+                },
+                lost: {
+                    curvature: 32,
+                    mask: 12,
+                    scanlines: 35,
+                    scanlineSize: 4,
+                    aberration: 85,
+                    aberrationScheme: 1,
+                    noise: 65,
+                    noiseSize: 2,
+                    jitter: 65,
+                    rollSpeed: 0.8,
+                    flicker: 18,
+                    vignette: 40
+                }
+            });
+            const presetNotes = {
+                original: "El televisor que siempre estuvo en casa.",
+                arcade: "La última partida antes de irse.",
+                vhs: "Una cinta que nadie volvió a rebobinar.",
+                clean: "Dejé la televisión encendida.",
+                dream: "Algo que recuerdas, pero no del todo.",
+                lost: "Hay algo al otro lado del ruido."
+            };
+            let engine = null,
+                paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
+                comparing = false,
+                dirty = true,
+                elapsed = 0,
+                last = performance.now(),
+                lastDraw = 0,
+                name = "test-pattern";
+
+            function clearPreset() {
+                document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("active"));
+            }
+
+            function refreshControls() {
+                for (const [k, c] of Object.entries(controls)) {
+                    if (c.input.type === "checkbox")
+                        c.input.checked = params[k];
+                    else
+                        c.input.value = params[k];
+                    if (c.val)
+                        c.val.value = String(params[k]) + c.unit;
+                }
+            }
+
+            function setPreset(key) {
+                params = {
+                    ...defaults,
+                    ...presets[key]
+                };
+                refreshControls();
+                clearPreset();
+                document.querySelector(`[data-preset="${key}"]`).classList.add("active");
+                $("preset-note").textContent = presetNotes[key];
+                dirty = true;
+            }
+
+            for (const [i, [title, items]] of groups.entries()) {
+                const detail = document.createElement("details");
+                detail.className = "group";
+                detail.open = i < 2;
+                const sum = document.createElement("summary");
+                sum.textContent = title;
+                detail.append(sum);
+                for (const [k, label, def, min, max, step, unit = ""] of items) {
+                    const wrap = document.createElement("div");
+                    wrap.className = "control";
+                    const lab = document.createElement("label");
+                    lab.htmlFor = "ctrl-" + k;
+                    lab.textContent = label;
+                    wrap.append(lab);
+                    let input, val;
+                    if (Array.isArray(min)) {
+                        input = document.createElement("select");
+                        min.forEach((s, j) => {
+                            const op = document.createElement("option");
+                            op.value = j;
+                            op.textContent = s;
+                            input.append(op);
+                        });
+                        wrap.append(input);
+                    }
+                    else if (typeof def === "boolean") {
+                        input = document.createElement("input");
+                        input.type = "checkbox";
+                        lab.append(input);
+                    }
+                    else {
+                        input = document.createElement("input");
+                        input.type = "range";
+                        input.min = min;
+                        input.max = max;
+                        input.step = step;
+                        val = document.createElement("output");
+                        lab.append(val);
+                        wrap.append(input);
+                    }
+                    input.id = "ctrl-" + k;
+                    controls[k] = {
+                        input,
+                        val,
+                        unit
+                    };
+                    input.addEventListener("input", () => {
+                        params[k] = input.type === "checkbox" ? input.checked : Number(input.value);
+                        if (val)
+                            val.value = String(params[k]) + unit;
+                        clearPreset();
+                        $("preset-note").textContent = "Canal personalizado / sintonía manual.";
+                        dirty = true;
+                    });
+                    detail.append(wrap);
+                }
+                $("controls").append(detail);
+            }
+            refreshControls();
+            document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => setPreset(b.dataset.preset));
+            $("reset").onclick = () => setPreset("original");
+
+            function drawDemo() {
+                source.width = 960;
+                source.height = 640;
+                const w = 960, h = 640;
+                ctx.fillStyle = "#211b2a";
+                ctx.fillRect(0, 0, w, h);
+                const colors = ["#ead9d2", "#d7a9bf", "#a399c7", "#829eac", "#a7b994", "#d4a86b", "#835a78"];
+                colors.forEach((c, i) => {
+                    ctx.fillStyle = c;
+                    ctx.fillRect(38 + i * 884 / 7, 38, 884 / 7 + 0.5, 165);
+                });
+                ctx.fillStyle = "#171420";
+                ctx.fillRect(38, 203, 884, 399);
+                ctx.strokeStyle = "#66566e";
+                ctx.lineWidth = 1;
+                for (let x = 38; x <= 922; x += 34) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 203);
+                    ctx.lineTo(x, 602);
+                    ctx.stroke();
+                }
+                for (let y = 203; y <= 602; y += 34) {
+                    ctx.beginPath();
+                    ctx.moveTo(38, y);
+                    ctx.lineTo(922, y);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = "#e9d7dc";
+                ctx.fillRect(145, 248, 670, 258);
+                ctx.fillStyle = "#2a2133";
+                ctx.fillRect(151, 254, 658, 246);
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#f3dce6";
+                ctx.font = "16px monospace";
+                ctx.fillText("CH 01 / TEST SIGNAL", 480, 296);
+                ctx.font = "italic 72px Georgia,serif";
+                ctx.fillText("mala recepción", 480, 387);
+                ctx.font = "15px monospace";
+                ctx.fillText("POR FAVOR, NO AJUSTE SU TELEVISOR.", 480, 444);
+                ctx.font = "20px Georgia,serif";
+                ctx.fillText("✧", 480, 476);
+                for (let i = 0; i < 12; i++) {
+                    const a = Math.round(i * 255 / 11);
+                    ctx.fillStyle = `rgb(${a},${a},${a})`;
+                    ctx.fillRect(38 + i * 884 / 12, 568, 884 / 12 + 0.5, 34);
+                }
+                ctx.textAlign = "start";
+                name = "canal-01";
+                $("filename").textContent = "CANAL_01.PNG";
+                sourceChanged();
+            }
+
+            function sourceChanged() {
+                output.width = source.width;
+                output.height = source.height;
+                $("dims").textContent = `${source.width} × ${source.height} PX`;
+                if (engine)
+                    engine.upload();
+                dirty = true;
+            }
+
+            async function gpuEngine() {
+                if (!navigator.gpu)
+                    throw Error("WebGPU no disponible");
+                const adapter = await navigator.gpu.requestAdapter();
+                if (!adapter)
+                    throw Error("Sin adaptador WebGPU");
+                const device = await adapter.requestDevice();
+                const frame = {
+                    state: {},
+                    renderScale: 1,
+                    params
+                };
+                setup(device, frame);
+                const info = await frame.state.shaderModule.getCompilationInfo();
+                if (info.messages.some(x => x.type === "error"))
+                    throw Error(info.messages.map(x => x.message).join("; "));
+                const format = navigator.gpu.getPreferredCanvasFormat();
+                const canvasContext = output.getContext("webgpu");
+                if (!canvasContext)
+                    throw Error("Sin contexto WebGPU");
+                let tex;
+                function upload() {
+                    canvasContext.configure({
+                        device,
+                        format,
+                        alphaMode: "premultiplied"
+                    });
+                    if (tex)
+                        tex.destroy();
+                    tex = device.createTexture({
+                        size: [source.width, source.height],
+                        format: "rgba8unorm",
+                        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
+                    });
+                    device.queue.copyExternalImageToTexture({
+                        source
+                    }, {
+                        texture: tex,
+                        premultipliedAlpha: true
+                    }, [source.width, source.height]);
+                    frame.input = tex;
+                }
+                device.lost.then(() => {
+                    if (engine && engine.label === "WebGPU") {
+                        engine = null;
+                        start(true);
+                    }
+                });
+                return {
+                    label: "WebGPU",
+                    upload,
+                    draw(time) {
+                        frame.params = params;
+                        frame.time = time;
+                        frame.output = canvasContext.getCurrentTexture();
+                        render(device, frame);
+                    }
+                };
+            }
+
+            function glEngine() {
+                const gl = output.getContext("webgl2", {
+                    alpha: true,
+                    premultipliedAlpha: true,
+                    preserveDrawingBuffer: true,
+                    antialias: false
+                });
+                if (!gl)
+                    throw Error("WebGL 2 no disponible");
+                function shader(type, src) {
+                    const s = gl.createShader(type);
+                    gl.shaderSource(s, src);
+                    gl.compileShader(s);
+                    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+                        throw Error(gl.getShaderInfoLog(s));
+                    return s;
+                }
+                const program = gl.createProgram();
+                gl.attachShader(program, shader(gl.VERTEX_SHADER, glVS));
+                gl.attachShader(program, shader(gl.FRAGMENT_SHADER, glFS));
+                gl.linkProgram(program);
+                if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+                    throw Error(gl.getProgramInfoLog(program));
+                gl.useProgram(program);
+                const vao = gl.createVertexArray();
+                gl.bindVertexArray(vao);
+                const buf = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                    -1,
+                    -1,
+                    0,
+                    1,
+                    1,
+                    -1,
+                    1,
+                    1,
+                    -1,
+                    1,
+                    0,
+                    0,
+                    -1,
+                    1,
+                    0,
+                    0,
+                    1,
+                    -1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    0
+                ]), gl.STATIC_DRAW);
+                for (const [k, offset] of [
+                    ["pos", 0],
+                    ["uv", 8]
+                ]) {
+                    const loc = gl.getAttribLocation(program, k);
+                    gl.enableVertexAttribArray(loc);
+                    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 16, offset);
+                }
+                const tex = gl.createTexture();
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, tex);
+                for (const [k, v] of [
+                    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+                    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+                    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+                ])
+                    gl.texParameteri(gl.TEXTURE_2D, k, v);
+                gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+                gl.uniform1i(gl.getUniformLocation(program, "inputTex"), 0);
+                const loc = gl.getUniformLocation(program, "p[0]");
+                return {
+                    label: "WebGL 2",
+                    upload() {
+                        gl.bindTexture(gl.TEXTURE_2D, tex);
+                        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+                    },
+                    draw(time) {
+                        const q = params;
+                        gl.viewport(0, 0, output.width, output.height);
+                        gl.useProgram(program);
+                        gl.bindVertexArray(vao);
+                        gl.uniform4fv(loc, new Float32Array([
+                            q.curvature / 100,
+                            q.scanlines / 100,
+                            q.mask / 100,
+                            q.aberration / 100 * 12,
+                            0,
+                            2 ** q.brightness,
+                            q.scanlineSize,
+                            (time * 0.001 * q.speed) % 1024,
+                            q.flicker / 100,
+                            q.noise / 100,
+                            q.rollSpeed,
+                            q.jitter / 100,
+                            0,
+                            q.noiseSize,
+                            q.clipToCurve ? 1 : 0,
+                            q.maskPitch,
+                            output.width,
+                            output.height,
+                            q.maskType,
+                            q.vignette / 100,
+                            q.aberrationScheme,
+                            1,
+                            0,
+                            0
+                        ]));
+                        gl.drawArrays(gl.TRIANGLES, 0, 6);
+                    }
+                };
+            }
+
+            function cpuEngine() {
+                const dst = output.getContext("2d");
+                if (!dst)
+                    throw Error("Canvas no disponible");
+                const work = document.createElement("canvas"), wc = work.getContext("2d", {
+                    willReadFrequently: true
+                });
+                let pixels, w, h, im;
+                const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), fract = x => x - Math.floor(x), smooth = (a, b, x) => {
+                    let z = clamp((x - a) / (b - a));
+                    return z * z * (3 - 2 * z);
+                }, mix = (a, b, x) => a + (b - a) * x, T = 2 * Math.PI, phase = T / 3;
+                function hash(x, y, z, a = 0.1031, b = 0.1031, c = 0.1031) {
+                    let X = fract(x * a),
+                        Y = fract(y * b),
+                        Z = fract(z * c),
+                        d = X * (Y + 33.33) + Y * (Z + 33.33) + Z * (X + 33.33);
+                    X += d;
+                    Y += d;
+                    Z += d;
+                    return fract((X + Y) * Z);
+                }
+                function sample(x, y, ch) {
+                    x = clamp(x) * w - 0.5;
+                    y = clamp(y) * h - 0.5;
+                    let ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+                    let x0 = clamp(ix, 0, w - 1),
+                        x1 = clamp(ix + 1, 0, w - 1),
+                        y0 = clamp(iy, 0, h - 1),
+                        y1 = clamp(iy + 1, 0, h - 1),
+                        a = (y0 * w + x0) * 4,
+                        b = (y0 * w + x1) * 4,
+                        c = (y1 * w + x0) * 4,
+                        d = (y1 * w + x1) * 4;
+                    const get = i => ch === 3 ? pixels[i + 3] / 255 : pixels[i + ch] * pixels[i + 3] / 65025;
+                    return mix(mix(get(a), get(b), fx), mix(get(c), get(d), fx), fy);
+                }
+                return {
+                    label: "Canvas 2D",
+                    interval: 150,
+                    upload() {
+                        let s = Math.min(1, 640 / Math.max(source.width, source.height));
+                        w = work.width = Math.max(1, Math.round(source.width * s));
+                        h = work.height = Math.max(1, Math.round(source.height * s));
+                        wc.drawImage(source, 0, 0, w, h);
+                        pixels = wc.getImageData(0, 0, w, h).data;
+                        im = wc.createImageData(w, h);
+                    },
+                    draw(time) {
+                        const q = params,
+                            t = (time * 0.001 * q.speed) % 1024,
+                            cur = q.curvature / 100,
+                            jit = q.jitter / 100,
+                            noise = q.noise / 100,
+                            ab = q.aberration / 100 * 12,
+                            mask = q.mask / 100,
+                            vg = q.vignette / 100,
+                            ow = output.width,
+                            oh = output.height,
+                            ax0 = ow / oh,
+                            al = Math.hypot(ax0, 1) / Math.SQRT2,
+                            ax = ax0 / al,
+                            ay = 1 / al,
+                            clip = q.clipToCurve,
+                            fitX = clip ? 1 / (1 + cur * 0.35 * ax * ax) / Math.max(0.05, 1 - 2 * (jit * 3.9 / ow + 0.5 / w)) : 1 / (1 + 0.7 * cur),
+                            fitY = clip ? 1 / (1 + cur * 0.35 * ay * ay) / Math.max(0.05, 1 - 1 / h) : fitX,
+                            scanAmt = q.scanlines / 100 * mix(0.6, 1, smooth(1, 2.5, q.scanlineSize)),
+                            scanNorm = 1 / (1 - scanAmt * 0.5),
+                            flick = 1 + q.flicker / 100 * (Math.sin(t * 37) * 0.5 + Math.sin(t * 11.3) * 0.3) * 0.06,
+                            field = Math.floor(t * 24),
+                            vigStrength = 3 * vg * vg * (0.35 + 0.65 * vg),
+                            vigInner = mix(1.4, 0, clamp(vg * vg * (0.6 + 0.4 * cur))),
+                            bright = 2 ** q.brightness,
+                            pitch = q.maskPitch,
+                            fAA = smooth(2, 3, pitch),
+                            sAA = smooth(2, 3, pitch * 0.5),
+                            data = im.data;
+                        for (let y = 0; y < h; y++) {
+                            const v = (y + 0.5) / h, py = v * oh, cy = v * 2 - 1;
+                            for (let x = 0; x < w; x++) {
+                                const u = (x + 0.5) / w,
+                                    cx = u * 2 - 1,
+                                    rr = cx * cx * ax * ax + cy * cy * ay * ay,
+                                    warp = 1 + cur * 0.35 * rr,
+                                    bx = cx * warp * fitX * 0.5 + 0.5,
+                                    by = cy * warp * fitY * 0.5 + 0.5,
+                                    line = Math.floor(by * oh / q.scanlineSize),
+                                    lineNoise = hash(line, field, line) - 0.5,
+                                    wx = bx + jit * (lineNoise * 0.9 + Math.sin(t * 1.7 + by * 9) * 0.2) * 6 / ow,
+                                    wy = by,
+                                    cov = clip ? smooth(0, 1 / w, wx) * (1 - smooth(1 - 1 / w, 1, wx)) * smooth(0, 1 / h, wy) * (1 - smooth(1 - 1 / h, 1, wy)) : 1,
+                                    idx = (y * w + x) * 4;
+                                if (cov <= 0) {
+                                    data[idx] = data[idx + 1] = data[idx + 2] = data[idx + 3] = 0;
+                                    continue;
+                                }
+                                let dx, dy;
+                                if (q.aberrationScheme === 1) {
+                                    dx = ab * 1.15;
+                                    dy = 0;
+                                }
+                                else if (q.aberrationScheme === 2) {
+                                    dx = (0.95 + cx * 0.18) * ab;
+                                    dy = (-0.55 + cy * 0.22) * ab;
+                                }
+                                else {
+                                    const rad = Math.sqrt(rr), mag = ab * (0.72 + 0.48 * clamp(rad / Math.SQRT2));
+                                    dx = rad > 0.0001 ? cx * ax / rad * mag : mag;
+                                    dy = rad > 0.0001 ? cy * ay / rad * mag : 0;
+                                }
+                                dx /= ow;
+                                dy /= oh;
+                                const a = Math.max(sample(wx + dx, wy + dy, 3), sample(wx, wy, 3), sample(wx - dx, wy - dy, 3)) * cov;
+                                if (a <= 0) {
+                                    data[idx] = data[idx + 1] = data[idx + 2] = data[idx + 3] = 0;
+                                    continue;
+                                }
+                                const scan = (1 - scanAmt * 0.5 * (1 - Math.cos(T * (wy * oh + t * 6) / q.scanlineSize))) * scanNorm,
+                                    roll = fract(wy + t * q.rollSpeed * 0.12),
+                                    band = smooth(0, 0.06, roll) * (1 - smooth(0.06, 0.22, roll)),
+                                    signal = scan * (1 + band * 0.35 * (q.rollSpeed >= 0.001 ? 1 : 0)) * flick,
+                                    px = u * ow;
+                                let th = px * T / pitch, mean = 0.375, vert = 1, shadow = q.maskType === 2;
+                                if (q.maskType === 1) {
+                                    const period = pitch * 2;
+                                    vert = 1 - 0.75 * (0.5 + 0.5 * smooth(2, 3, period) * Math.cos(py * T / period));
+                                    mean = 0.234375;
+                                }
+                                else if (shadow) {
+                                    let period = pitch * 0.8660254, row = py / period, rowIdx = Math.floor(row);
+                                    th = (px + (rowIdx % 2) * pitch * 0.5) * T / pitch;
+                                    vert = 0.5 + 0.5 * smooth(2, 3, period) * Math.cos(fract(row) * T - Math.PI);
+                                    mean = 0.25;
+                                }
+                                const gpX = Math.floor(bx * ow / q.noiseSize),
+                                    gpY = Math.floor(by * oh / q.noiseSize),
+                                    white = hash(gpX, gpY, field, 0.1031, 0.103, 0.0973),
+                                    hiss = hash(gpY, field * 1.7, gpY) - 0.5,
+                                    staticLvl = clamp(white + hiss * 0.35),
+                                    nMix = noise * 0.55 * a,
+                                    r2 = ((bx * 2 - 1) * ax) ** 2 + ((by * 2 - 1) * ay) ** 2,
+                                    vig = Math.max(0, 1 - vigStrength * smooth(vigInner, 2, r2)),
+                                    gain = (1 + (white - 0.5) * noise * 0.25) * vig * bright,
+                                    knee = 0.8 * a,
+                                    room = Math.max(a - knee, 0.000001);
+                                for (let ch = 0; ch < 3; ch++) {
+                                    const angle = th + (ch === 1 ? -phase : ch === 2 ? phase : 0),
+                                        prof = (shadow ? 0.5 + 0.5 * fAA * Math.cos(angle) : 0.375 + 0.5 * fAA * Math.cos(angle) + 0.125 * sAA * Math.cos(angle * 2)) * vert,
+                                        mg = mix(1, (0.03 + 1.8 * prof) / (0.03 + 1.8 * mean), mask);
+                                    let col = Math.min(sample(wx + (1 - ch) * dx, wy + (1 - ch) * dy, ch) * cov, a) * signal * mg;
+                                    col = mix(col, staticLvl * a, nMix) * gain;
+                                    if (col > knee)
+                                        col = knee + room * (1 - Math.exp(-(col - knee) / room));
+                                    data[idx + ch] = clamp(col / a) * 255;
+                                }
+                                data[idx + 3] = a * 255;
+                            }
+                        }
+                        wc.putImageData(im, 0, 0);
+                        dst.clearRect(0, 0, output.width, output.height);
+                        dst.drawImage(work, 0, 0, output.width, output.height);
+                    }
+                };
+            }
+
+            function replaceOutput() {
+                const fresh = output.cloneNode(false);
+                output.replaceWith(fresh);
+                output = fresh;
+                output.width = source.width;
+                output.height = source.height;
+            }
+
+            async function start(forceGL = false) {
+                let candidate;
+                try {
+                    if (forceGL)
+                        throw Error("Reinicio");
+                    candidate = await gpuEngine();
+                    candidate.upload();
+                }
+                catch (e) {
+                    console.info("WebGPU:", e);
+                    replaceOutput();
+                    try {
+                        candidate = glEngine();
+                        candidate.upload();
+                    }
+                    catch (err) {
+                        console.info("WebGL:", err);
+                        replaceOutput();
+                        try {
+                            candidate = cpuEngine();
+                            candidate.upload();
+                            $("notice").textContent = "Modo de compatibilidad: resolución interna de hasta 640 px y animación más lenta. Activa la aceleración gráfica para mayor nitidez.";
+                        }
+                        catch (e) {
+                            console.error(e);
+                            $("engine").textContent = "Motor no disponible";
+                            $("notice").textContent = "No se pudo iniciar el motor de imagen.";
+                            $("download").disabled = true;
+                            comparing = true;
+                            updateCompare();
+                            return;
+                        }
+                    }
+                }
+                engine = candidate;
+                $("engine").textContent = engine.label + " / EN SINTONÍA";
+                $("dot").classList.add("ok");
+                $("download").disabled = false;
+                dirty = true;
+            }
+
+            function animate(now) {
+                const dt = Math.min(now - last, 100);
+                last = now;
+                if (!paused && params.speed > 0) {
+                    elapsed += dt;
+                    if (now - lastDraw >= (engine?.interval || 30))
+                        dirty = true;
+                }
+                if (engine && dirty && !comparing) {
+                    engine.draw(elapsed);
+                    dirty = false;
+                    lastDraw = now;
+                }
+                requestAnimationFrame(animate);
+            }
+
+            function updateCompare() {
+                source.hidden = !comparing;
+                output.hidden = comparing;
+                $("compare").setAttribute("aria-pressed", String(comparing));
+                $("compare").textContent = comparing ? "Ver efecto" : "Ver original";
+                $("mode").textContent = comparing ? "SEÑAL ORIGINAL" : paused ? "CH 01 / EN PAUSA" : "CH 01 / EN EL AIRE";
+                dirty = true;
+            }
+
+            function updatePause() {
+                $("pause").setAttribute("aria-pressed", String(paused));
+                $("pause").textContent = paused ? "▶ Reproducir" : "Ⅱ Pausar";
+                updateCompare();
+            }
+
+            $("compare").onclick = () => {
+                comparing = !comparing;
+                updateCompare();
+            };
+            $("pause").onclick = () => {
+                paused = !paused;
+                updatePause();
+            };
+            $("upload").onclick = () => $("file").click();
+            $("demo").onclick = () => {
+                drawDemo();
+                $("notice").textContent = "";
+            };
+
+            async function loadFile(file) {
+                if (!file)
+                    return;
+                if (file.type && !file.type.startsWith("image/")) {
+                    $("notice").textContent = "Selecciona un archivo de imagen.";
+                    return;
+                }
+                const url = URL.createObjectURL(file);
+                try {
+                    const image = new Image();
+                    image.src = url;
+                    await image.decode();
+                    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+                    source.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                    source.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                    ctx.drawImage(image, 0, 0, source.width, source.height);
+                    name = file.name.replace(/\.[^.]*$/, "") || "imagen";
+                    $("filename").textContent = file.name;
+                    $("notice").textContent = scale < 1 ? "Imagen ajustada a un máximo de 1600 px por lado para mantener el rendimiento." : "";
+                    sourceChanged();
+                }
+                catch (e) {
+                    $("notice").textContent = "No se pudo abrir la imagen. Prueba con PNG, JPG o WebP.";
+                }
+                finally {
+                    URL.revokeObjectURL(url);
+                    $("file").value = "";
+                }
+            }
+
+            $("file").onchange = e => loadFile(e.target.files[0]);
+            const stage = $("stage");
+            stage.ondragover = e => {
+                e.preventDefault();
+                stage.classList.add("drag");
+            };
+            stage.ondragleave = () => stage.classList.remove("drag");
+            stage.ondrop = e => {
+                e.preventDefault();
+                stage.classList.remove("drag");
+                loadFile(e.dataTransfer.files[0]);
+            };
+            $("download").onclick = () => {
+                if (!engine)
+                    return;
+                engine.draw(elapsed);
+                output.toBlob(blob => {
+                    if (!blob) {
+                        $("notice").textContent = "No se pudo exportar el PNG.";
+                        return;
+                    }
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = name + "-mala-recepcion.png";
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                }, "image/png");
+            };
+            drawDemo();
+            updatePause();
+            start();
+            requestAnimationFrame(animate);
+        </script>
+    </body>
+</html>
